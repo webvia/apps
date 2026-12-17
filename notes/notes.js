@@ -1,58 +1,63 @@
 // >> CSS
 function CSS(){ let css=`
-#notes { position:fixed;  z-index:1;  top:0; right:calc(100vw - 180px); bottom:0; left:0; }
-.note { width:calc(100vw - 180px);  padding:8px;  font:16px monospace; }  .note:focus { outline:none; }
+#bar { position:fixed; z-index:2; top:0; right:0; bottom:calc(100vh - 32px); left:0; padding:2px 0px 2px 8px; background:rgba(128,128,128,.32); user-select:none; }
+#bar *:not(input) { user-select:none; font-size:18px; }
 
-#bar { position:fixed;  z-index:2;  left:calc(100vw - 180px); right:0; top:0; bottom:0;  background:rgba(128,128,128,.32);  user-select:none; }
-#bar_tabs>input { display:none; }  
-#bar_tabs>input+label { text-align:center;  cursor:pointer;  background:rgba(128,128,128,.32);   padding: 4px 0 4px 0; }  
-#bar_tabs>input:checked+label { background:rgba(128,128,128,0); }  
-.btt { display: block; float: left; width: 45px; }
-.btc { display: none; float: left; }  
-#btt1:checked~#btc1, #btt2:checked~#btc2, #btt3:checked~#btc3, #btt4:checked~#btc4 { display: block; }
-#find_form { padding: 8px 0px 16px 4px; }
-#find_form buttonbutton, #find_form textarea, #find_form select { display: block;  width: 100%; }  textarea { resize: none; }  textarea:focus { outline: none; }
+#bar div { display:inline-block; }
 
-#find { position:fixed;  z-index:2;  top:calc(100vh - 200px); right:180px; bottom:0; left:0;  border-top: 1px solid gray;  background:rgba(128,128,128,.08); }
-#find_bar { background:rgba(128,128,128,.32); padding: 4px 8px 4px 8px; }  
-#find_results { height:100%; }
-`;  SetStyleInternal$(css) }  CSS();
+.bar_sep { width:16px; text-align:center; }  .bar_sep div { width:1px; background:rgba(128,128,128,.64); }
+
+
+
+.rad, .rad:checked+label { display:none; }  .rad:not(:checked)+label { display:inline-block; }
+
+
+
+
+.tog { width:24px; text-align:center; }
+
+
+
+#inp_find, #inp_replace { width: 96px; }
+
+
+#notes { position:fixed; z-index:1; top:32px; right:0; bottom:0; left:0; }
+ .note { width:100vw; padding:8px; font:16px monospace; } .note:focus { outline:none; }
+
+#find_results { position:fixed; z-index:2; top:calc(100vh - 40vh); right:0; bottom:0; left:0; padding:8px; font:16px monospace; border-top:1px solid gray; background:rgba(128,128,128,.08); }
+`;  SetStyleInternal$(css) }
 
 // =======================================================================================================================================================================
 // >> HTML
 function HTML(){ let h=`
+<div id="bar">
+<div id="btn_note" title="Switch Note">Note 1</div><div class="bar_sep"><div><wbr></div></div>
+<div id="btn_section" title="Go to Section">📑</div><div class="bar_sep"><div><wbr></div></div>
+<div id="btn_insert" title="Insert">➕</div><div class="bar_sep"><div><wbr></div></div>
+
+<div id="tog_wrap" class="tog"><div title="Wrap is On" >↩</div ><div title="Wrap is Off">➡</div></div tog_wrap>  <div class="bar_sep"><div><wbr></div></div>
+
+
+<div id="bar_find">
+  <div id="btn_find" title="Find All">🔍</div><input id="inp_find" placeholder="Find Text"></input>
+  <div id="btn_replace" title="Replace With">🔄</div><input id="inp_replace" placeholder="Replace With"></input>
+  <div id="btn_find_where" title="Find Where">🔦</div>
+  <div id="btn_find_mode" title="Find Mode">💡</div>
+  <div id="btn_find_reset" title="Clear Find/Replace">✖</div>
+</div bar_find>
+</div bar>
+
 <div id="notes"><div class="note" id="note1" contenteditable="true" tabindex="0">notes</div note></div notes>
 
-<div id="bar"><div id="bar_tabs">
-  <input id="btt1" name="btt" type="radio" checked /><label for="btt1" class="btt" title="Notes  alt+1">📒</label>
-  <input id="btt2" name="btt" type="radio"         /><label for="btt2" class="btt" title="Edit  alt+2">📝</label>
-  <input id="btt3" name="btt" type="radio"         /><label for="btt3" class="btt" title="Find  alt+3">🔍</label>
-  <input id="btt4" name="btt" type="radio"         /><label for="btt4" class="btt" title="Settings  alt+4">🔅</label>
-  <div id="btc1" class="btc">notes</div>
-  <div id="btc2" class="btc">Insert:[Alt+I+x]<br>- Title[H1]<br>- Section[Hx]<br>- Table[B]<br>- List[L]<br>- Media[M]<br>- Link[K]<br>- Line[R]<br>- Format[F]<br>- Value-Unit/Calc[V]<br>- Text[-]
-  </div>
-  <div id="btc3" class="btc">
-    <div id="find_form">
-      <button>Find All</button><textarea></textarea><button>Replace With</button><textarea></textarea>
-      <select><option>In Selection</option><option>In This Note</option><option>In All Notes</option></select>
-      <select><option>Normal Mode</option><option>Extended Mode</option><option>Regex Mode</option></select>
-      <button>Reset</button>
-    </div find_form>
-    <div id="find_notes">notes with matches</div find_notes>
-  </div>
-  <div id="btc4" class="btc">settings</div>
-</div bar_tabs></div bar>
+<div id="find_results">results</div find_results>
+`;  SetHTML$( { action:'add', content1:h, content2:body, position:'end' } ) }
 
-<div id="find">
-  <div id="find_bar">27 matches in this note<button style="float:right;" title="Close">✖</button></div find_bar>
-  <div id="find_results">results</div find_results>
-</div find>
-`;  SetHTML$( { action:'add', content1:h, content2:body, position:'end' } ) }  HTML();  SetIconCharacter$('📒');  SetTitleText$('Notes');
+SetIconCharacter$('📒');  SetTitleText$('Notes');  HTML();  CSS();
 
 // Elements
 let notes=body.querySelector('#notes');  let note=body.querySelector('#notes>:first-child');
 let bar=body.querySelector('#bar');  let fr=body.querySelector('#find_results');
-let tab1=body.querySelector('#btt1'); let tab2=body.querySelector('#btt2'); let tab3=body.querySelector('#btt3'); let tab4=body.querySelector('#btt4'); 
+let tab1=body.querySelector('#btt1'); let tab2=body.querySelector('#btt2'); let tab3=body.querySelector('#btt3'); 
 let find=body.querySelector('#find'); let find_text=body.querySelector('#find_text'); let repl_text=body.querySelector('#repl_text');
 
 // =======================================================================================================================================================================
@@ -62,9 +67,9 @@ doc.onselectionchange=(ev)=>{ if(note_focus){ GetSel(ev) } };
 
 // =======================================================================================================================================================================
 // >> Selection   https://developer.mozilla.org/en-US/docs/Web/API/Selection
-let sel, sel_type/*None|Caret|Range*/, node, node_name, txt;
+let sel, sel_type/*None|Caret|Range*/, sel_node, sel_node_name, sel_str;
 
-function GetSel(ev){ sel=doc.getSelection();  sel_type=sel.type;  node=sel.anchorNode;  if(node.nodeType!=Node.ELEMENT_NODE){ node=node.parentNode };  node_name=node.nodeName;  txt=sel.toString();  fr.innerHTML=sel; }
+function GetSel(ev){ sel=doc.getSelection();  sel_type=sel.type;  sel_node=sel.anchorNode;  if(sel_node.nodeType!=Node.ELEMENT_NODE){ sel_node=sel_node.parentNode };  sel_node_name=sel_node.nodeName;  sel_str=sel.toString();  fr.innerHTML=sel; }
 
 function FocusNote() { note.focus() }
 
@@ -87,13 +92,16 @@ let key_funcs={ 'ih1':`InsH1`, 'ih2':`InsH2` };
   - Format  f : <span style=""> bold(ctrl+b)[b], italic(i)[i], underline(u)[u], small[m], strike[k], sub[], super[p], color[c], highlight/bg[h], clear[d]
   - Value   v : Num-Unit/Calc
 
+
 > Text: enter:hardbreak(div), shift-enter:softbreak(br), WrapTog[W], LinesCommasTog[C], SortCommaList(cur-line)/SortLinesAsc/SortLinesDec[S], RemoveDuplicateLines(incl-empty)[D], ReverseLineOrder[R], UPPERCASE[U]/lowercase[L]/Proper Case[P]
 
 - del: 'X':DelElem(); 'T':DelTable(); 'R':DelRow(); 'C':DelCol();
 - sort: 'ArrowUp':SortTable('asc'); 'ArrowDown':SortTable('dec'); 
 - ins: tbl/list/line row,col 'ArrowUp':InsRow(ibb); 'ArrowDown':InsRow(iae); 'ArrowLeft':InsCol(ibb); 'ArrowRight':InsCol(iae); 
 - move: tbl,list,line row,col 'ArrowUp':MovUp(); 'ArrowDown':MovDn(); 'ArrowLeft':MovLf(); 'ArrowRight':MovRt(); 
-xxx
+
+> Find/Replace: Find Where:In Selection|In This Note|In All Notes , Find Mode:Normal|Extended|Regex
+
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
 // >> Menus --------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -309,6 +317,7 @@ note = notes.children[0]; tab = tabs.children[0];  ShowNote(0);
 /* >> ====================================================================================================================================================================
 >> Spec / etc
 
+
 > Sidebar : thin, expand on hover
   - Files :  New/Open/Close/Delete/Name/SaveAll, drag-drop reorder. remember:current/open/recent. filename:&name=<title>(-=sp)/<nanoid>.x
   - Outline : from headings. drag/drop reorder/promote/demote. exp/col. filter
@@ -336,5 +345,12 @@ ________________________________________________________________________________
 .note hr { height: 1; background-color: gray; border: none }
 .note h2, .note h3 { border-top: 1px solid gray; font-weight: bold; margin-block-start: 0; margin-block-end: 0; margin-inline-start: 0; margin-inline-end: 0; margin-top: 1em; padding: .25em 0 .75em 0  }
   .note h2 { font-size: 1.33em }   .note h3 { font-size: 1.17em }
+
+
+.tog, .tog:checked+label { display:none; }  select, option, label { cursor:pointer; }
+  <span id="bar_wrap">
+    <input type="radio" id="tog_wrap_off" name="tog_wrap" class="tog tog_wrap" checked><label for="tog_wrap_off" title="Wrap Is Off">➡</label>
+    <input type="radio" id="tog_wrap_on"  name="tog_wrap" class="tog tog_wrap"        ><label for="tog_wrap_on"  title="Wrap Is On" >↩</label >
+  </span>
 
 ======================================================================================================================================================================= */

@@ -7,7 +7,7 @@ let items=[
 [`YouTube`,	`+`,	`www.youtube.com`,	``,	``,	``,	],
 [`Watch`,	`-`,	`www.youtube.com`,	`playlist?list=WL`,	`{dom}/results?search_query={qry}`,	``,	],
 [`New`,	`-`,	`www.youtube.com`,	`feed/subscriptions`,	`{dom}/results?search_query={qry}`,	``,	],
-[`Lists`,	`-`,	`www.youtube.com`,	`feed/playlists`,	`{dom}/results?search_query={qry}`,	``,	],
+[`Playlists`,	`-`,	`www.youtube.com`,	`feed/playlists`,	`{dom}/results?search_query={qry}`,	``,	],
 [`Channels`,	`=`,	`www.youtube.com`,	`feed/channels`,	`{dom}/results?search_query={qry}`,	``,	],
 [`DailyMail`,	`.`,	`www.dailymail.com`,	`ushome/index.html`,	`{dgs}{dom}`,	``,	],
 [`Wikipedia`,	`.`,	`en.wikipedia.org`,	``,	`{dgs}{dom}/wiki`,	``,	],
@@ -19,7 +19,7 @@ let items=[
 [`Fidelity`,	`.`,	`digital.fidelity.com`,	`ftgw/digital/portfolio/positions`,	``,	``,	],
 [`42 Macro`,	`.`,	`app.42macro.com`,	`signals`,	``,	``,	],
 [`StockAnalysis`,	`.`,	`stockanalysis.com`,	``,	`{dom}/etf/{qry}`,	``,	],
-[`PortfolioVis`,	`.`,	`www.portfoliovisualizer.com`,	``,	`{dom}/backtest-portfolio?s=y&startYear=&endYear=&includeYTD=true&rebalanceType=1{qry}`,	``,	],
+[`PortfolioVis`,	`.`,	`www.portfoliovisualizer.com`,	``,	`{dom}/backtest-portfolio?s=y&startYear=&endYear=&includeYTD=true&rebalanceType=0{qry}`,	``,	],
 [`Rumble`,	`.`,	`rumble.com`,	`subscriptions`,	`{dom}/search/all?q={qry}`,	``,	],
 [`Odysee`,	`.`,	`odysee.com`,	`$/following`,	`{dom}/$/search?q={qry}`,	``,	],
 [`Feedly`,	`.`,	`feedly.com`,	``,	``,	``,	],
@@ -31,6 +31,8 @@ let items=[
 [`Drive`,	`.`,	`drive.google.com`,	`drive/home`,	``,	``,	],
 [`Voice`,	`=`,	`voice.google.com`,	`u/0/messages`,	``,	``,	],
 [`Proton`,	`+`,	`proton.me`,	``,	``,	``,	],
+[`Lumo`,	`-`,	`lumo.proton.me`,	``,	``,	``,	],
+[`Calendar`,	`-`,	`calendar.proton.me`,	``,	``,	``,	],
 [`Mail`,	`-`,	`mail.proton.me`,	``,	``,	``,	],
 [`Drive`,	`-`,	`drive.proton.me`,	``,	``,	``,	],
 [`Pass`,	`=`,	`pass.proton.me`,	``,	``,	``,	],
@@ -40,10 +42,10 @@ let items=[
 
 // HTML ==================================================================================================================================================================
 
-function Items(){ let h=``;  for(const x of items){ let n=x[0]/*name*/; let m=x[1]/*menu*/; let d=x[2]/*domain*/; let p=x[3]/*path*/; let s=x[4].replace('{dom}',d).replace('{dgs}','duckduckgo.com/?q={qry}+site:')/*search*/;  let i=x[5]/*icon*/;  let ico=`<img ico src="https://external-content.duckduckgo.com/ip3/${i!==''?i:d}.ico">`;
-  if(m==='?'){ h=`${h}<button item onclick="EvaluateJS$('${p}')">${ico}<x>${n}</x></button item>`;  continue }
-  if(m==='+'){ h=`${h}<button item onclick="OpenMenu$()">${ico}<x>${n} ▾</x></button item><dialog menu onclick="CloseMenu$()">`;  continue }
-  if(/\.|\-|\=/.test(m)){ h=`${h}<button item onclick="Go('${d}','${p}','${s}')" title="${d}/${p}">${ico}<x>${n}</x></button item>${(m==='=')?`</dialog menu>`:``}`;  continue }
+function Items(){ let h=``;  for(const x of items){ let n=x[0]/*name*/; let m=x[1]/*menu*/; let d=x[2]/*domain*/; let p=x[3]/*path*/; let s=x[4].replace('{dom}',d).replace('{dgs}','duckduckgo.com/?q={qry}+site:')/*search*/;  let i=`<img ico src="https://external-content.duckduckgo.com/ip3/${x[5]!==''?x[5]:d}.ico">`/*icon*/;
+  if(m==='?'){ h=`${h}<button item onclick="EvaluateJS$('${p}')">${i}<x>${n}</x></button item>`;  continue }
+  if(m==='+'){ h=`${h}<button item onclick="OpenMenu$()">${i}<x>${n} ▾</x></button item><dialog menu onclick="CloseMenu$()">`;  continue }
+  if(/\.|\-|\=/.test(m)){ h=`${h}<button item onclick="Go('${d}','${p}','${s}')" title="${d}/${p}">${i}<x>${n}</x></button item>${(m==='=')?`</dialog menu>`:``}`;  continue }
 }/*-for*/  return h }/*-Items*/
 
 function HTML(){ let h=`<x content><x top><x time id="time"></x time><form method="dialog" onsubmit="Go('duckduckgo.com','','duckduckgo.com/?q={qry}')"><input query id="query" type="search" enterkeyhint="search" placeholder="search" autocapitalize="off"/></form><x date id="date"></x date></x top><x items>${Items()}</x items></x content>`;
@@ -73,7 +75,7 @@ function Recall(){ qi.value=recall }
 
 function Clear(){ qi.value='' }
 
-function Calc(){ qi.value.replace('=','');  let qv=qi.value;  recall=qv;  let v=qv;  let c;  c=EvaluateJS$(v);  qi.value=`${v} = ${c}`; }/*-Calc*/
+function Calc(){ qi.value.replace('=','');  let qv=qi.value;  recall=qv;  let v=qv;  let c;  c=eval(v);  qi.value=`${v} = ${c}`; }/*-Calc*/
 
 // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

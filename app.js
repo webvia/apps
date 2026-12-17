@@ -1,5 +1,6 @@
 // >> TOP
-let $={ id:'', data:{}, events:{} };   let _={/*app-vars*/};  let /*win*/ win,doc,loc,hist,clip,navr,  /*nav*/ vkbd,lang,ua,ua_type,  /*loc*/ href,hrf,host,dom,path,srch,prms,hash,  /*doc*/ root,head,title,icon,base,body,links,h1,cli_hei,cli_wid,  /*app*/ app_url,app_js;
+let $={ id:'', data:{}, events:{}, elements:{} };   let _={/*app-vars*/};  
+let /*win*/ win,doc,loc,hist,clip,navr,  /*nav*/ vkbd,lang,ua,ua_type,  /*loc*/ href,hrf,host,dom,path,srch,prms,hash,  /*doc*/ root,head,title,icon,base,styles,body,links,h1,cli_hei,cli_wid,  /*app*/ app_url,app_js;
 
 // Start -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 Start$(); function Start$(){ /*win*/ win=window;  doc=win.document;  loc=win.location;  hist=win.history;  navr=win.navigator;  vkbd=navr.virtualKeyboard;
@@ -7,7 +8,7 @@ window.onerror=(message,source,lineno,colno,error)=>{ let er=`${message} : ${sou
 window.onpopstate=(ev)=>{ SetLocationInfo$() };  window.onhashchange=(ev)=>{ SetLocationInfo$() }; // 
 /*nav*/ clip=navr.clipboard;  lang=navr.language;  ua=navr.userAgent;  ua_type=(/Macintosh|Windows/.test(ua))?'desktop':(/X11/.test(ua))?'mobile-desktop':'mobile';
 /*loc*/ SetLocationInfo$();
-/*doc*/ root=doc.documentElement;  head=doc.head;  title=doc.title;  body=doc.body;  links=doc.links;  h1=body.querySelector('h1'); h1=(h1!==null)?h1.textContent.trim():title;  icon=head.querySelector('#app_icon');  base=head.querySelector('#app_base').setAttribute('href',app_url+'/');  cli_hei=root.clientHeight;  cli_wid=root.clientWidth;  doc.querySelector('noscript').remove();
+/*doc*/ root=doc.documentElement;  head=doc.head;  title=doc.title;  body=doc.body;  links=doc.links;  h1=body.querySelector('h1'); h1=(h1!==null)?h1.textContent.trim():title;  icon=head.querySelector('#app_icon');  base=head.querySelector('#app_base').setAttribute('href',app_url+'/');  styles=head.querySelector('#app_style');  cli_hei=root.clientHeight;  cli_wid=root.clientWidth;  doc.querySelector('noscript').remove();
 /*app*/ if(app_url!==null){ SetScriptExternal$(app_js,'app_script') } else{ SetTitleText$(`App not specified`); SetIconCharacter$(`⛔️`); body.insertAdjacentHTML('beforeend',`App not specified.`) }; 
 }; /*-Start$*/
 
@@ -31,7 +32,7 @@ function Matches$(regexp_str,test_val){ let regexp=new RegExp(regexp_str);  retu
 function CopyObject$(obj){ return JSON.parse(JSON.stringify(obj)); }
 function RenameObject$(obj,old_key,new_key){ obj[new_key]=obj[old_key]; delete obj[old_key]; }   // ?  Object.assign(obj,{[new_key]:obj[old_key]}); delete obj[old_key];
 function RemoveArrayDuplicates$(x){ x=[...new Set(x)]; return x }
-function EvaluateJS$(x){ let f=new Function(`return ${x}`); let r=f(); return r }  // Evaluate string as function    //function Eval(x){ return eval(x) }
+function Eval$(x){ let f=new Function(`return ${x}`); let r=f(); return r }  // Evaluate string as function
 function CallFunction$(x){ x=ParseJSON$(x); window[x.func](x) }  // Call function from JSON-string or JS-object  { func:'name', ... }
 function ParseJSON$(x){ if(typeof x==='string' && IsJSON$(x)){ x=JSON.parse(x) }; return x }
 
@@ -79,6 +80,23 @@ function InsertHTML$(c,n,p){ if(p==='before'){ n.before(c) } else if(p==='begin'
 function DatafyHTML$(c,d){ if(d==null){ return c }  let cd='';  for(const i of d){ let ci=c;  for(const [k,v] of Object.entries(i)){ ci=ci.replaceAll(`{%${k}}`, v) };  cd=cd+ci };  return cd }
 
 // Menu ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+/*
+SetSelect$(x) { 
+  id:'<id>', (for-id/name/class) (add object to $.elements) (container: <div id="id"></div>)
+  type:'boolean|string|number|datetime|object |url|email|tel|file', 
+  count:'0-n', 
+  values:{ '<id>':{ id:<id>, value:<value>, is_default:<bool>, icon:'<url>', label:'', more:'', detail:'', tip(icon/label/more/detail):'' } }, 
+  placeholder:{ (subset of option props when no value) }, 
+  summary:{ (subset of option props when popup) }, 
+  style:'checkbox|radio|select|toggle', 
+  orientation:'vertical|horizontal', 
+  display:'inline|popover', 
+  css:'', 
+*/
+
+
 function OpenMenu$(menuSelector){ let btn=body.querySelector('button:focus'); let mnu_sel=(menuSelector!=null)?menuSelector:'button:focus+dialog'; let mnu=body.querySelector(mnu_sel); let btn_rect=btn.getBoundingClientRect(); let btn_lft=btn_rect.left; let btn_bot=btn_rect.bottom; let btn_below_hgt=cli_hei-btn_bot; let btn_rht_wid=cli_wid-btn_lft;  let mnu_sty=mnu.style; mnu_sty.padding='unset'; mnu_sty.maxHeight=`${cli_hei-16}px`; mnu_sty.maxWidth=`${cli_wid-16}px`;  mnu.showModal(); mnu.focus();  let mnu_rect=mnu.getBoundingClientRect(); let mnu_hgt=mnu_rect.height; let mnu_wid=mnu_rect.width;  if(mnu_hgt<btn_below_hgt){mnu_sty.marginTop=`${btn_bot}px`}else{mnu_sty.marginBottom=`${8}px`} if(mnu_wid<btn_rht_wid){mnu_sty.marginLeft=`${btn_lft}px`}else{mnu_sty.marginRight=`${8}px`}
 } /*-OpenMenu$*/   function CloseMenu$(){ let mnu=body.querySelector('dialog:focus-within');  mnu.close() }
 
@@ -87,8 +105,8 @@ function OpenDialog$(content,type,title,submitButton,closeButton){ // <button on
 let header=`<header id="dlg_top" style="text-align:right"><button id="dlg_button_close_top" onclick="CloseDialog$()" autofocus>❌️</button></header>`;
 let footer=(submitButton==null)?``:`<footer id="dlg_bottom" style="text-align:right"><button id="dlg_button_close" onclick="CloseDialog$()">${closeButton}</button><button id="dlg_button_submit" formmethod="dialog">${submitButton}</button></footer>`;
 let h=`<dialog id="dlg" style="margin-top:0"><form id="dlg_form">${header}<article id="dlg_content">${content}</article>${footer}</form></dialog>`;
-body.insertAdjacentHTML('beforeend',h); SetStyleInternal$(` #dlg::backdrop { opacity: .5; } `); let d=doc.querySelector("#dlg");  if(type==='modal'){ d.showModal() } else{ d.show() }
-} /*-OpenDialog$*/   function CloseDialog$(data){ let d=doc.querySelector("#dlg"); d.close(); d.remove() }
+body.insertAdjacentHTML('beforeend',h); SetStyleInternal$(` #dlg::backdrop { opacity: .5; } `); let dlg=doc.querySelector("#dlg");  if(type==='modal'){ dlg.showModal() } else{ dlg.show() }
+} /*-OpenDialog$*/   function CloseDialog$(data){ let dlg=doc.querySelector("#dlg"); dlg.close(); dlg.remove() }
 
 /* >> Notes ==============================================================================================================================================================
 
@@ -128,8 +146,20 @@ async function addExtHTMLMore(){ await addExtHTML('/more.html','#index','beforee
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-function SetEvent$(x){ x.target.addEventListener(x.event, window[x.function].bind(this, x.data));  let keys_funcs=x.keys_functions;  let keys_keys=Object.keys(keys_funcs);  $.events[x.id]=x; }
-{ (id:'<target-event>',) target:win|doc|body|elem_var, event:'click|keydown|etc', exclude_elements:[<elem_vars>], exclude_editable:true, data:{props}, multi_key:true, modifier_keys:'ctrl+alt+shift', keys_functions:{'<k>':'<f>'} }  // (ctrl~meta  alt~opt)
+
+id: '<target-event>' (computed)
+target: 'win'|'doc'|'body'|'<selector>'|<elem_var>
+event: 'click'|'keydown'|... Click/Select/Enter/Drop/Kbd/Selection/Scroll
+function: '<f>'
+keys_functions: { 'ctrl,alt,shift': {'<k>':'<f>'} }
+exclude_descendants: [<elem_vars>]
+exclude_editable: true
+data_in: {props}
+data_out: 'elem/var/stor'
+view_change: 
+
+
+function SetEvent$(x){ x.target.addEventListener(x.event, window[x.function].bind(this, x.data_param));  let keys_keys=Object.keys(x.keys_functions);  x.id=`${x.target}-${x.event}`;  $.events[x.id]=x; }
 function DoEvent$(id){ }
 function RemoveEvent$(id){ let x=$.events[id]; delete $.events[id] }
 
